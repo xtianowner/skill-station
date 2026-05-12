@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Phase 2 minimalism palette — v2 "clean-fresh" revision.
+   - Light only.
+   - v1 used indigo-600 as primary (button bg + ring). Users felt it too cold +
+     too saturated for a white-first minimal panel. v2 shifts primary to sky-600
+     (used ONLY for focus ring / link hover / nav underline — not for solid
+     button fills). Buttons get a subtle white→slate-50 gradient instead.
+   - accent token is now a neutral slate tint (no blue cast).
+   - See docs/design-decisions/0512-minimalism.md "v2 修订" for the full diff. */
+
+:root {
+  --radius: 0.5rem;
+
+  /* surfaces */
+  --background: oklch(1 0 0);                /* #FFFFFF */
+  --foreground: oklch(0.205 0.024 264);       /* slate-900-ish */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0.024 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0.024 264);
+
+  /* primary = sky-600 accent. v2: used ONLY for focus ring, link/nav active,
+     and any inline accent text. Solid primary button has been replaced by a
+     gradient white→slate-50 variant (see button.tsx). */
+  --primary: oklch(0.609 0.122 230);          /* ~ sky-600 #0284C7 */
+  --primary-foreground: oklch(0.985 0 0);
+
+  /* secondary / muted = slate-50 / slate-500 */
+  --secondary: oklch(0.978 0.005 264);        /* slate-50 */
+  --secondary-foreground: oklch(0.32 0.02 264); /* slate-700 */
+  --muted: oklch(0.978 0.005 264);
+  --muted-foreground: oklch(0.55 0.02 264);   /* slate-500 */
+  /* v2: accent is neutral (no blue cast) — used for ghost-button hover &
+     nav-link hover background tint. */
+  --accent: oklch(0.97 0.004 264);            /* ~ slate-100 */
+  --accent-foreground: oklch(0.32 0.02 264);   /* slate-700 */
+
+  /* status — kept for Alert/destructive contract; pages mostly opt into
+     softer rose/amber/emerald tints directly. */
+  --destructive: oklch(0.577 0.245 27);       /* red-600 */
+  --destructive-foreground: oklch(0.985 0 0);
+
+  --border: oklch(0.923 0.006 264);           /* slate-200 */
+  --input: oklch(0.923 0.006 264);
+  --ring: oklch(0.609 0.122 230 / 0.35);      /* sky focus ring, softer */
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Font stacks — wired in layout.tsx via next/font/google. */
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  /* v2: very subtle full-page gradient (white → faint slate) to give the
+     page some air without introducing color cast. Almost imperceptible but
+     softens the otherwise flat #FFFFFF. */
+  background:
+    linear-gradient(
+      to bottom,
+      #ffffff 0%,
+      #ffffff 55%,
+      color-mix(in oklab, #f8fafc 50%, #ffffff) 100%
+    )
+    fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  /* Slight letter-spacing tightening for the Swiss feel */
+  font-feature-settings: "cv02", "cv11", "ss01";
+}
+
+code, pre, kbd, samp {
+  font-family: var(--font-mono);
+}
+
+/* Minimal focus ring across the app. Components may override per-need. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

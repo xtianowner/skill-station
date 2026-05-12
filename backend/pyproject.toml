@@ -1,0 +1,23 @@
+[project]
+name = "skill-station"
+version = "0.1.0"
+description = "Local GUI tool to manage Anthropic-ecosystem skills across multiple AI clients."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2",
+    "PyYAML>=6",
+    "GitPython>=3.1",
+]
+
+[project.scripts]
+sks = "skill_station.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["skill_station*"]

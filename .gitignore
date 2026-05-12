@@ -1,0 +1,40 @@
+# --- runtime / local state ---
+.skill-station/
+~/.skill-station/
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# --- node / next ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- env (NEVER commit secrets) ---
+.env
+.env.local
+.env.*.local
+
+# --- IDE / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# --- internal collaboration artifacts (private, not for public repo) ---
+00TEM/
+ACTIVE/
+ARCHIVED/
+frontend/CLAUDE.md
+frontend/AGENTS.md

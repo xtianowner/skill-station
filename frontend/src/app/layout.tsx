@@ -4,6 +4,7 @@ import "./globals.css";
 import { TopNav } from "@/components/top-nav";
 import { Toaster } from "@/components/ui/sonner";
 import { LocaleProvider } from "@/lib/i18n";
+import { OnboardingMount } from "@/components/onboarding/mount";
 
 // Phase 2: Inter (sans) + JetBrains Mono (mono) per Minimal Swiss decision.
 // Inter has solid CJK fallback via system; mono carries the dev-tool semantic.
@@ -42,6 +43,7 @@ export default function RootLayout({
             {children}
           </main>
           <Toaster />
+          <OnboardingMount />
         </LocaleProvider>
       </body>
     </html>

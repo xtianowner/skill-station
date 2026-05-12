@@ -15,9 +15,14 @@ class Config(BaseModel):
     @classmethod
     def load(cls) -> Config:
         if CONFIG_FILE.exists():
-            data = json.loads(CONFIG_FILE.read_text())
-            data["vault_path"] = Path(data["vault_path"]).expanduser()
-            return cls(**data)
+            try:
+                data = json.loads(CONFIG_FILE.read_text())
+                raw = str(data.get("vault_path", "")).strip()
+                if raw:
+                    data["vault_path"] = Path(raw).expanduser()
+                    return cls(**data)
+            except (json.JSONDecodeError, OSError, ValueError):
+                pass
         return cls()
 
     def save(self) -> None:

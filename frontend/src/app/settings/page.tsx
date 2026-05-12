@@ -3,7 +3,8 @@
 // Phase 2 skin: i18n + minimalism + inline language switcher mirror.
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Languages } from "lucide-react";
+import { AlertTriangle, Languages, RotateCcw } from "lucide-react";
+import { toast } from "sonner";
 
 import { api, type Runtime } from "@/lib/api";
 import { useLocale, type Locale } from "@/lib/i18n";
@@ -16,6 +17,52 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ErrorBanner } from "@/components/error-banner";
+
+function OnboardingResetRow() {
+  const { t } = useLocale();
+  const [busy, setBusy] = useState(false);
+  const onReset = async () => {
+    setBusy(true);
+    try {
+      await api.onboardingReset();
+      try {
+        window.localStorage.removeItem("skill-station.onboarding.draft.v1");
+      } catch {
+        /* ignore */
+      }
+      toast.success(t.onboarding.settingsResetSuccess);
+      setTimeout(() => window.location.reload(), 500);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="shadow-xs">
+      <CardHeader>
+        <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <RotateCcw className="h-4 w-4 text-muted-foreground" />
+          {t.onboarding.settingsResetTitle}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t.onboarding.settingsResetBody}
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={onReset}
+          disabled={busy}
+          className="cursor-pointer"
+        >
+          {t.onboarding.settingsResetBtn}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 function LocaleRow() {
   const { locale, setLocale, t } = useLocale();
@@ -101,6 +148,8 @@ export default function SettingsPage() {
       </Card>
 
       <LocaleRow />
+
+      <OnboardingResetRow />
 
       <Alert className="border-amber-200 bg-amber-50/60">
         <AlertTriangle className="h-4 w-4 text-amber-600" />

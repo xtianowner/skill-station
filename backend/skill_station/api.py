@@ -1,4 +1,6 @@
 from __future__ import annotations
+import subprocess
+from pathlib import Path
 from typing import Any
 
 from fastapi import Body, FastAPI, HTTPException
@@ -6,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from . import manifest as mf
+from . import onboarding as ob
 from . import ops
 from . import reconcile as rc
 from .config import Config
@@ -170,3 +173,112 @@ def get_manifest() -> dict[str, Any]:
 @app.get("/api/reconcile/scan")
 def get_reconcile_scan() -> dict[str, Any]:
     return rc.scan(_cfg)
+
+
+# ---------- onboarding ----------
+
+
+@app.get("/api/onboarding/status")
+def get_onboarding_status() -> dict[str, Any]:
+    return ob.load()
+
+
+class CompleteReq(BaseModel):
+    skipped_steps: list[str] = []
+
+
+@app.post("/api/onboarding/complete")
+def post_onboarding_complete(req: CompleteReq) -> dict[str, Any]:
+    return ob.complete(req.skipped_steps)
+
+
+@app.post("/api/onboarding/reset")
+def post_onboarding_reset() -> dict[str, Any]:
+    return ob.reset()
+
+
+class VaultInitReq(BaseModel):
+    path: str | None = None
+    git_init: bool = True
+
+
+# Sensitive roots: precise list, no `/private` wildcard (macOS resolves /tmp → /private/tmp,
+# /var → /private/var; we want /tmp & /var/folders usable as vault locations).
+_SENSITIVE_ROOTS = (
+    "/etc",
+    "/usr",
+    "/bin",
+    "/sbin",
+    "/System",
+    "/Library",
+    "/private/etc",
+    "/private/usr",
+    "/private/sbin",
+    "/private/System",
+    "/private/Library",
+)
+
+
+def _validate_vault_path(p: Path) -> str | None:
+    s = str(p.resolve())
+    if any(s.startswith(r + "/") or s == r for r in _SENSITIVE_ROOTS):
+        return f"refused: vault path inside system directory ({s})"
+    home = str(Path.home())
+    for sub in (".claude", ".codex", ".agents", ".gemini", ".hermes", ".skill-station"):
+        full = f"{home}/{sub}"
+        if s.startswith(full + "/") or s == full:
+            return f"refused: vault path inside client config dir ({full})"
+    return None
+
+
+@app.post("/api/vault/init")
+def post_vault_init(req: VaultInitReq) -> dict[str, Any]:
+    # NOTE: mutates module-level _cfg; assumes single uvicorn worker. Multi-worker
+    # deployments would need a shared config store (out of scope for v1 local GUI).
+    global _cfg
+    path_str = (req.path or "").strip()
+    if path_str:
+        new_path = Path(path_str).expanduser()
+        err = _validate_vault_path(new_path)
+        if err:
+            raise HTTPException(400, err)
+        _cfg = Config(vault_path=new_path)
+        _cfg.save()
+    result = ops.init_vault(_cfg)
+    result["vault_path"] = str(_cfg.vault_path)
+    if req.git_init:
+        git_dir = _cfg.vault_path / ".git"
+        if git_dir.exists():
+            result["git_initialized"] = False
+            result["git_note"] = "already a git repo"
+        else:
+            try:
+                subprocess.run(
+                    ["git", "init", "-b", "main"],
+                    cwd=_cfg.vault_path,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                result["git_initialized"] = True
+            except (subprocess.CalledProcessError, FileNotFoundError) as e:
+                result["git_initialized"] = False
+                result["git_error"] = str(e)
+    return result
+
+
+@app.get("/api/health/preflight")
+def get_preflight() -> dict[str, Any]:
+    vault = _cfg.vault_path
+    statuses = detect_all()
+    return {
+        "vault": {
+            "path": str(vault),
+            "exists": vault.exists(),
+            "is_git_repo": (vault / ".git").exists(),
+        },
+        "client_count": sum(
+            1 for s in statuses if s.cli_installed or s.app_installed
+        ),
+        "onboarding": ob.load(),
+    }

@@ -124,6 +124,77 @@ export const en: Messages = {
     languageHint:
       "Switch the UI language (does not affect backend data).",
   },
+  onboarding: {
+    next: "Next",
+    back: "Back",
+    skip: "Skip this step",
+    finish: "Finish",
+    start: "Start",
+    stepIndicator: (cur, total) => `Step ${cur} / ${total}`,
+    step0Title: "Welcome to skill-station",
+    step0Body:
+      "This 5-step wizard takes you from zero to delivering your first skill. Each step can be skipped individually, but the wizard as a whole cannot — skipped items keep prompting on the home banner.",
+    step0Bullets: [
+      "① Pick a vault path (your skill source-of-truth)",
+      "② Detect installed AI clients",
+      "③ Scan local skill status (read-only)",
+      "④ Conflict resolution (if needed)",
+      "⑤ Closing tips",
+    ],
+    step1Title: "Step 1 · Vault",
+    step1Body:
+      "The vault is the SSOT for your skills (own/ + community/ + enabled.json). Default home path works for fresh machines; git init is recommended if you want cross-machine sync.",
+    vaultUseDefault: "Use default path",
+    vaultCustomLabel: "Custom path",
+    vaultPathPlaceholder: "~/skills-vault",
+    vaultGitInit: "git init as well (recommended for cross-machine sync)",
+    vaultGitInitHint:
+      "After init you can add a remote to sync enabled.json across machines. Uncheck for single-machine use.",
+    vaultCreateBtn: "Create vault",
+    vaultCreating: "Creating…",
+    vaultCreated: (n) => `${n} item(s) created`,
+    vaultExistsHint: "Path exists ✓ existing content will be reused",
+    vaultGitExistsHint: "Already a git repo ✓",
+    vaultInvalid:
+      "Path invalid or rejected (cannot be under a system directory or client config dir)",
+    step2Title: "Step 2 · Clients",
+    step2Body:
+      "skill-station delivers skills into installed client directories. Below is what we detected — read-only.",
+    clientNoneTitle: "No clients detected",
+    clientNoneBody:
+      "None of Claude Code / Codex / Gemini / OpenCode / Hermes is installed. You can still manage the vault and come back later to deliver.",
+    clientNoSkillDir:
+      "Binary installed but skill dir not yet created — launch the client once to bootstrap.",
+    symlinkNotice: "Target is a symlink, real destination:",
+    skillCountLabel: (n) => `${n} skill(s) present`,
+    step3Title: "Step 3 · Skill status scan",
+    step3Body:
+      "Cross-checks vault / client dirs / manifest and classifies every skill into 12 cases.",
+    scanLoading: "Scanning…",
+    scanAllStable: (n) => `All ${n} skill(s) stable — nothing to do ✓`,
+    scanStageBNotice:
+      "Stage 2 will turn the import / adopt / resolve buttons live. Currently this is a read-only snapshot — skipping leaves a persistent home-page banner.",
+    scanFailed: "Scan failed",
+    step5Title: "Step 5 · Done",
+    step5Body:
+      "Onboarding finished. The home-page banner will keep watching local state.",
+    tipsHeading: "A few easy-to-trip-on tips",
+    tipReloadClient:
+      "After ~/.claude/skills/<X>/ first appears, the current client session may not pick it up — restart that session.",
+    tipOpenCodeShare:
+      "OpenCode reuses Claude Code's ~/.claude/skills/, no separate delivery.",
+    tipDisableSafe:
+      "Disable does NOT delete client-side files — it only revokes delivery and clears the manifest.",
+    tipResync:
+      "After editing own/<name>/, click Resync to propagate to client dirs.",
+    skippedSummary: (steps) => `Skipped: ${steps.join(", ")}`,
+    openDashboard: "Open dashboard",
+    settingsResetTitle: "Re-run onboarding",
+    settingsResetBody:
+      "Reset onboarding state. The wizard reappears on next launch / refresh (does not touch vault or manifest).",
+    settingsResetBtn: "Re-run onboarding",
+    settingsResetSuccess: "Reset — refresh to re-enter the wizard",
+  },
   reconcile: {
     bannerTitleStable: "Local state",
     bannerTitleAttention: "Needs attention",

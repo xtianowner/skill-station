@@ -118,6 +118,74 @@ export const zh: Messages = {
     language: "语言",
     languageHint: "切换界面显示语言（不影响后端数据）。",
   },
+  onboarding: {
+    next: "下一步",
+    back: "上一步",
+    skip: "跳过本步",
+    finish: "完成",
+    start: "开始",
+    stepIndicator: (cur, total) => `第 ${cur} / ${total} 步`,
+    step0Title: "欢迎使用 skill-station",
+    step0Body:
+      "接下来 5 步帮你从 0 到顺利投递第一个 skill。每步可以单独跳过，但无法整体跳过——跳过的项目会在主界面 banner 持续提醒。",
+    step0Bullets: [
+      "① 选定 vault 路径（你 skill 的真身仓库）",
+      "② 探测本机已装的 AI 客户端",
+      "③ 扫描本机 skill 现状（只读分析）",
+      "④ 冲突决议（如需要）",
+      "⑤ 收尾贴士",
+    ],
+    step1Title: "第 1 步 · Vault 设置",
+    step1Body:
+      "vault 是你 skill 的 SSOT 仓库（own/ + community/ + enabled.json manifest）。新机器建议放主目录默认位置，跨机同步推荐 git init。",
+    vaultUseDefault: "使用默认路径",
+    vaultCustomLabel: "自定义路径",
+    vaultPathPlaceholder: "~/skills-vault",
+    vaultGitInit: "同时 git init（推荐用于跨机同步）",
+    vaultGitInitHint:
+      "init 后可手动加 remote 跨机器同步 enabled.json。单机使用可不勾。",
+    vaultCreateBtn: "创建 vault",
+    vaultCreating: "创建中…",
+    vaultCreated: (n) => `已创建 ${n} 项`,
+    vaultExistsHint: "路径已存在 ✓ 将沿用现有内容",
+    vaultGitExistsHint: "已是 git repo ✓",
+    vaultInvalid: "路径不合法或被拒绝（不能在系统目录或客户端配置目录内）",
+    step2Title: "第 2 步 · 客户端探测",
+    step2Body:
+      "skill-station 会向已装的客户端目录投递 skill。下面是本机探测结果，仅展示不需要操作。",
+    clientNoneTitle: "未发现任何客户端",
+    clientNoneBody:
+      "本机暂无 Claude Code / Codex / Gemini / OpenCode / Hermes 任何一个。你仍然可以管理 vault，安装客户端后再回来投递。",
+    clientNoSkillDir:
+      "binary 已装但 skill 目录尚未生成——首次启动该客户端后会自动创建。",
+    symlinkNotice: "目标是 symlink，真实落点：",
+    skillCountLabel: (n) => `已有 ${n} 个 skill`,
+    step3Title: "第 3 步 · skill 现状扫描",
+    step3Body:
+      "对比 vault / 客户端目录 / manifest 三方，按 12 case 分类列出本机 skill 状态。",
+    scanLoading: "扫描中…",
+    scanAllStable: (n) => `全部 ${n} 个 skill 处于稳态，无需处理 ✓`,
+    scanStageBNotice:
+      "Stage 2 实装后这里的「导入 / 纳管 / 冲突决议」按钮会真正生效。当前为只读快照——跳过本步后主界面 banner 会持续提示。",
+    scanFailed: "扫描失败",
+    step5Title: "第 5 步 · 完成",
+    step5Body: "onboarding 已就绪，主界面 banner 会持续监控本机状态。",
+    tipsHeading: "几条容易踩坑的小贴士",
+    tipReloadClient:
+      "新建 ~/.claude/skills/<X>/ 目录后，对应客户端的当前 session 可能不识别——重启该 session 即可。",
+    tipOpenCodeShare:
+      "OpenCode 会自动复用 Claude Code 的 ~/.claude/skills/，不需要单独投递。",
+    tipDisableSafe:
+      "Disable 不会删客户端目录里的 skill 文件——仅撤销投递并清理 manifest。",
+    tipResync: "改了 own/<name>/ 内容后请点 Resync，让客户端目录跟着更新。",
+    skippedSummary: (steps) => `已跳过：${steps.join("、")}`,
+    openDashboard: "进入主界面",
+    settingsResetTitle: "重新引导",
+    settingsResetBody:
+      "重置 onboarding 状态，下次启动 / 刷新时 wizard 会重新弹出（不会删 vault 或 manifest）。",
+    settingsResetBtn: "重新引导",
+    settingsResetSuccess: "已重置，刷新页面即可重新进入 wizard",
+  },
   reconcile: {
     bannerTitleStable: "本机状态",
     bannerTitleAttention: "需要关注",

@@ -134,6 +134,36 @@ export type ReconcilePlan = {
   total: number;
 };
 
+export type OnboardingStatus = {
+  completed: boolean;
+  completed_at: string | null;
+  skipped_steps: string[];
+};
+
+export type VaultInitReq = {
+  path?: string;
+  git_init?: boolean;
+};
+
+export type VaultInitResp = {
+  vault: string;
+  vault_path: string;
+  created: string[];
+  git_initialized?: boolean;
+  git_note?: string;
+  git_error?: string;
+};
+
+export type PreflightResp = {
+  vault: {
+    path: string;
+    exists: boolean;
+    is_git_repo: boolean;
+  };
+  client_count: number;
+  onboarding: OnboardingStatus;
+};
+
 // ---------- HTTP core ----------
 
 async function http<T>(
@@ -201,4 +231,15 @@ export const api = {
   clients: () => http<ClientStatus[]>("/api/clients"),
   manifest: () => http<Record<string, unknown>>("/api/manifest"),
   reconcileScan: () => http<ReconcilePlan>("/api/reconcile/scan"),
+  onboardingStatus: () => http<OnboardingStatus>("/api/onboarding/status"),
+  onboardingComplete: (skipped_steps: string[]) =>
+    http<OnboardingStatus>("/api/onboarding/complete", {
+      method: "POST",
+      json: { skipped_steps },
+    }),
+  onboardingReset: () =>
+    http<OnboardingStatus>("/api/onboarding/reset", { method: "POST" }),
+  vaultInit: (req: VaultInitReq) =>
+    http<VaultInitResp>("/api/vault/init", { method: "POST", json: req }),
+  preflight: () => http<PreflightResp>("/api/health/preflight"),
 };
